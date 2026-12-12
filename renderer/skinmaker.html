@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self' dp: data: blob:; img-src 'self' dp: data: blob:; media-src dp: blob:; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src 'self' dp: data: blob:">
+<title>D-Player Skin Maker — by ChiakiMK</title>
+<style>
+:root { --bg: #0b0d16; --panel: #12152a; --line: #242a48; --fg: #dde3ff; --mute: #8d96bd; --accent: #ff4f9a; }
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: var(--bg); color: var(--fg); font: 13px system-ui, "Segoe UI", sans-serif; overflow: hidden; }
+body { display: grid; grid-template-columns: 290px 1fr 290px; grid-template-rows: 46px 1fr; grid-template-areas: "hdr hdr hdr" "l main r"; }
+header { grid-area: hdr; display: flex; align-items: center; gap: 8px; padding: 0 12px; border-bottom: 1px solid var(--line); background: #0e1122; }
+.logo { font-weight: 800; letter-spacing: .12em; margin-right: 12px; } .logo b { color: var(--accent); }
+header .sp { flex: 1; }
+aside { overflow-y: auto; padding: 10px 12px; background: var(--panel); display: flex; flex-direction: column; gap: 6px; min-height: 0; }
+#left { grid-area: l; border-right: 1px solid var(--line); overflow-x: hidden; } #right { grid-area: r; border-left: 1px solid var(--line); }
+aside > * { flex-shrink: 0; }
+main { grid-area: main; position: relative; overflow: auto; background:
+  repeating-conic-gradient(#151830 0 25%, #10132a 0 50%) 0 0 / 24px 24px; display: grid; place-items: center; }
+#stageWrap { position: relative; margin: 40px; }
+#ed { display: block; image-rendering: pixelated; box-shadow: 0 0 0 1px #3a4170, 0 20px 60px rgba(0,0,0,.5); }
+h3 { margin: 10px 0 2px; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--mute); font-weight: 600; }
+.row { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+.row > label { display: flex; gap: 5px; align-items: center; }
+.grid2 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 5px 8px; }
+.grid2 label { display: flex; flex-direction: column; gap: 2px; color: var(--mute); font-size: 11.5px; }
+input, select, textarea { background: #161a2c; border: 1px solid #2a3050; color: var(--fg); border-radius: 6px; padding: 5px 7px; font: inherit; min-width: 0; }
+input[type=color] { padding: 0 2px; height: 28px; width: 100%; }
+input[type=checkbox] { width: auto; }
+button { background: #1b2036; border: 1px solid #2c3355; color: var(--fg); border-radius: 6px; padding: 6px 9px; cursor: pointer; font: inherit; }
+button:hover { background: #262c4a; } button.on { background: #3b2350; border-color: var(--accent); }
+button.primary { background: linear-gradient(90deg, #ff4f9a, #b35cff); border: 0; font-weight: 600; }
+.pal { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; }
+.pal button { text-align: left; padding: 5px 7px; font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.note { color: #7f88ad; font-size: 11.5px; line-height: 1.45; }
+#toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); background: #1d2240; border: 1px solid #3a4170; padding: 10px 16px; border-radius: 10px; opacity: 0; transition: opacity .25s; pointer-events: none; max-width: 70vw; z-index: 99; }
+#toast.show { opacity: 1; }
+#zoomBox { position: absolute; right: 12px; bottom: 10px; display: flex; gap: 6px; align-items: center; color: var(--mute); background: rgba(10,12,24,.8); padding: 4px 8px; border-radius: 8px; }
+.modal { position: fixed; inset: 0; background: rgba(5,6,14,.75); display: grid; place-items: center; z-index: 90; }
+.modal .box { background: var(--panel); border: 1px solid #343c66; border-radius: 12px; padding: 16px; min-width: 320px; max-width: 90vw; max-height: 90vh; overflow: auto; }
+.modal .list button { display: block; width: 100%; text-align: left; margin: 3px 0; }
+#testHost { position: relative; display: inline-block; }
+#testHost #skin { position: relative !important; }
+.sel-none { color: var(--mute); }
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">D-PLAYER <b>SKIN MAKER</b></div>
+  <button id="bNew">New</button><button id="bOpen">Open…</button>
+  <button id="bUndo" title="Undo (Ctrl+Z)">↶</button><button id="bRedo" title="Redo (Ctrl+Y)">↷</button>
+  <span class="sp"></span>
+  <button id="bTest" title="Try the skin with the real D-Player FX skin engine">▶ Test</button>
+  <button id="bSave" class="primary" title="Write the skin to your Skins folder (Ctrl+S)">💾 Save skin</button>
+</header>
+<aside id="left">
+  <h3>Skin</h3>
+  <div class="grid2">
+    <label>Name<input id="pName" spellcheck="false"></label>
+    <label>Template<select id="pTpl"><option value="">—</option><option value="classic">Classic</option><option value="compact">Compact</option><option value="wide">Wide screen</option></select></label>
+    <label>Width<input id="pW" type="number" min="200" max="1600" step="1"></label>
+    <label>Height<input id="pH" type="number" min="150" max="1200" step="1"></label>
+    <label>Window shape<select id="pShape"><option value="rect">Rectangle</option><option value="round">Rounded</option><option value="ellipse">Oval</option><option value="cut">Cut corners</option></select></label>
+    <label>Corner size<input id="pRad" type="number" min="0" max="200" step="1"></label>
+  </div>
+  <h3>Background</h3>
+  <div class="grid2">
+    <label>Fill<select id="pBgType"><option value="gradient">Gradient</option><option value="color">One colour</option><option value="image">Picture</option></select></label>
+    <label>Angle<input id="pBgAngle" type="number" min="0" max="360" step="5"></label>
+    <label>Colour 1<input id="pBg1" type="color"></label>
+    <label>Colour 2<input id="pBg2" type="color"></label>
+    <label>Border<input id="pBorder" type="color"></label>
+    <label>Border width<input id="pBorderW" type="number" min="0" max="20" step="1"></label>
+  </div>
+  <div class="row"><button id="pBgImg">Background picture…</button><select id="pBgFit"><option value="cover">Fill</option><option value="stretch">Stretch</option><option value="center">Centre</option></select></div>
+  <label class="row"><input type="checkbox" id="pGloss"> Glossy top shine</label>
+  <h3>Buttons look</h3>
+  <div class="grid2">
+    <label>Shape<select id="sShape"><option value="round">Rounded</option><option value="circle">Circle</option><option value="pill">Pill</option><option value="square">Square</option><option value="flat">Icon only</option></select></label>
+    <label>Icon size<input id="sIcon" type="number" min="30" max="95" step="5"></label>
+    <label>Button<input id="sBtn" type="color"></label>
+    <label>Button (2nd)<input id="sBtn2" type="color"></label>
+    <label>Mouse over<input id="sHover" type="color"></label>
+    <label>Pressed / on<input id="sPress" type="color"></label>
+    <label>Icon<input id="sIconC" type="color"></label>
+    <label>Text / digits<input id="sText" type="color"></label>
+  </div>
+  <h3>Add to the skin</h3>
+  <div class="pal" id="palette"></div>
+  <p class="note">Drag things on the picture to move them, the corner to resize. Arrow keys nudge (Shift = 10 px). Delete removes.</p>
+</aside>
+<main id="main">
+  <div id="stageWrap"><canvas id="ed"></canvas></div>
+  <div id="zoomBox">Zoom <input id="zoom" type="range" min="50" max="300" value="100"> <span id="zoomV">100%</span></div>
+</main>
+<aside id="right">
+  <h3 id="selTitle">Nothing selected</h3>
+  <div id="props"><p class="note">Click something on the skin to change it. The pink area is where the dancers appear.</p></div>
+  <h3>Works with</h3>
+  <p class="note">Saved skins go to <b>Skins/&lt;name&gt;</b> as Skin.txt + GIF pictures, the original D-Player skin format: they work in the original D-Player / iDance (pick it under Skins) and in D-Player FX (right-click › Skins). Open it here again any time to keep editing.</p>
+</aside>
+<div id="toast"></div>
+<script src="skinmaker.bundle.js"></script>
+</body>
+</html>

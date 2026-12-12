@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self' dp: data: blob:; img-src 'self' dp: data: blob:; media-src dp: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self' dp: data: blob:">
+<title>D-Player FX — by ChiakiMK</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <div class="logo" id="logo" title="About D-Player FX">D-PLAYER <b>FX</b></div>
+  <div class="now">
+    <span title="Character">☺ <b id="charName">—</b></span>
+    <span title="Dance">♫ <b id="danceName">—</b></span>
+    <span title="Stage">▦ <b id="stageName">Studio</b></span>
+  </div>
+  <div class="hdr-btns">
+    <button id="prefsBtn" title="Preferences (P)">⚙</button>
+    <button id="skinBtn" title="Use a skin from your D-Player Skins folder">🎨</button>
+    <button id="ontop" title="Keep window on top">📌</button>
+    <button id="hideui" title="Hide panels (H)">▣</button>
+    <button id="fullscreen" title="Fullscreen (F)">⛶</button>
+  </div>
+</header>
+
+<aside>
+  <div class="tabs">
+    <button data-tab="characters" class="on">Characters <i id="counts-characters">0</i></button>
+    <button data-tab="dances">Dances <i id="counts-dances">0</i></button>
+    <button data-tab="stages">Stages <i id="counts-stages">0</i></button>
+    <button data-tab="music">Music <i id="counts-music">0</i></button>
+    <button data-tab="props">Props <i id="counts-props">0</i></button>
+  </div>
+  <div class="tools">
+    <input id="search" placeholder="Search…" spellcheck="false">
+    <button id="addBtn" data-kind="characters" title="Add files to this list">＋</button>
+    <button id="folderBtn" data-kind="characters" title="Open this folder">📂</button>
+    <button id="refresh" title="Rescan folders">⟳</button>
+    <button id="saveGroupBtn" title="Save the dancers on stage as one character (group), like 2010group (Ctrl+S)">💾</button>
+  </div>
+  <ul class="list show" id="list-characters"></ul>
+  <ul class="list" id="list-dances"></ul>
+  <ul class="list" id="list-stages"></ul>
+  <ul class="list" id="list-music"></ul>
+  <ul class="list" id="list-props"></ul>
+  <div class="root">
+    <small>D-Player folder</small>
+    <div id="rootPath">…</div>
+    <button id="rootBtn">Change…</button>
+    <div class="credit" id="creditLine">by <b>ChiakiMK</b></div>
+  </div>
+</aside>
+
+<main>
+  <canvas id="view"></canvas>
+  <div class="cams">
+    <button data-cam="front">Front</button><button data-cam="back">Back</button>
+    <button data-cam="left">Left</button><button data-cam="right">Right</button>
+    <button data-cam="top">Top</button><button data-cam="close">Close</button><button id="freeCamBtn" title="Fly the camera anywhere: W A S D, Q / E, drag to look (V)">Free cam</button>
+    <button id="autocam" title="Automatic camera work like the original D-Player (C)">Auto cam</button>
+    <button id="texEditBtn" title="Texture editor: click this, then click a character, stage or prop (E)">✎ Textures</button>
+    <button id="boneLinkBtn" title="Bone links: connect the dance's bones to the character's bones by hand (B)">🦴 Bones</button>
+    <button id="partsBtn" title="Body parts and accessories: show / hide, copy to another dancer, save as a new character">👕 Parts</button>
+    <button id="mocapBtn" title="Motion capture: make a dance from your webcam, a video or a FreeMoCap recording">🎥 Mocap</button>
+    <label id="stageSizeBox" hidden title="Stage size">Stage <input id="stageSize" type="range" min="-2" max="2" step="0.01" value="0"><span id="stageSizeVal">0</span><button id="stageSizeReset" title="Original size">↺</button></label>
+  </div>
+  <div id="fps"></div>
+  <div id="busy"><div class="spin"></div><span>Loading…</span></div>
+  <div id="toast"></div>
+  <div id="dropHint">Drop FBX / GLB / BVH / MP3 files to add them</div>
+</main>
+
+<footer>
+  <button id="prev" title="Previous dance">⏮</button>
+  <button id="play" class="big" title="Play / pause (Space)">❚❚</button>
+  <button id="next" title="Next dance (N)">⏭</button>
+  <div class="music">
+    <div class="mtitle"><button id="seekMode" class="seekmode">⇆</button> ♪ <span id="musicName">No music</span> <span id="time"></span> <span id="time2"></span></div>
+    <input id="seek" type="range" min="0" max="1" step="0.001" value="0">
+    <input id="seek2" class="seekbar2" type="range" min="0" max="1" step="0.001" value="0" title="Dance">
+  </div>
+  <label class="slider">Speed <input id="speed" type="range" min="0.25" max="2" step="0.05" value="1"><span id="speedVal">1.00×</span></label>
+  <label class="slider">Vol <input id="volume" type="range" min="0" max="1" step="0.01" value="0.8"></label>
+  <div class="toggles">
+    <button id="mirror" title="Mirror the whole view (M)">Mirror</button>
+    <button id="shuffle" title="Change dance automatically">Shuffle</button>
+    <button id="repeat" title="Repeat the song">Repeat</button>
+    <button id="inplace" title="Keep the dancer on the spot">In place</button>
+    <button id="snowBtn" title="Snow show (W)">Snow</button>
+    <button id="shadowBtn" class="on" title="Dancer shadows on the floor (S)">Shadows</button>
+    <button id="physBtn" class="on" title="Physics: hair, clothes, ears and tails swing (Y)">Physics</button>
+    <button id="classicLook" title="Flat lighting like the original D-Player">Classic look</button>
+  </div>
+</footer>
+<script src="bundle.js"></script>
+</body>
+</html>
