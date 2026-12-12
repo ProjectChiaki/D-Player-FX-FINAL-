@@ -1,0 +1,26 @@
+{
+  "name": "dplayer-fx",
+  "version": "1.0.0",
+  "description": "D-Player FX by ChiakiMK",
+  "main": "main.js",
+  "scripts": {
+    "build": "esbuild src/app.js --bundle --format=iife --outfile=renderer/bundle.js --minify && esbuild src/skinmaker.js --bundle --format=iife --outfile=renderer/skinmaker.bundle.js --minify",
+    "start": "electron ."
+  },
+  "keywords": [],
+  "author": "ChiakiMK",
+  "license": "ISC",
+  "devDependencies": {
+    "@electron/packager": "^20.3.0",
+    "electron": "^33.4.11",
+    "esbuild": "^0.28.2",
+    "pako": "^2.2.0",
+    "three": "^0.170.0"
+  },
+  "productName": "D-Player FX",
+  "dependencies": {
+    "@breezystack/lamejs": "^1.2.7",
+    "gifenc": "^1.0.3",
+    "onnxruntime-web": "^1.20.1"
+  }
+}
