@@ -1,5 +1,5 @@
 
-## D-Player FX (Electron + three.js)
+## D-Player FX (Electron + three.js) (FINAL)
 By ChiakiMK. This is D-Player FX (player, Animator and Skin Maker)
 Folder: `D-Player-FX-source`
 
